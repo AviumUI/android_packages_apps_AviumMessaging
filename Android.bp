@@ -1,0 +1,96 @@
+// Copyright (C) 2026 AviumUI Project
+// SPDX-License-Identifier: Apache-2.0
+
+package {
+    default_applicable_licenses: ["Android-Apache-2.0"],
+}
+
+android_app {
+    name: "AviumMessaging",
+    srcs: ["src/**/*.kt"],
+    resource_dirs: ["res"],
+    manifest: "AndroidManifest.xml",
+
+    platform_apis: true,
+    min_sdk_version: "31",
+    system_ext_specific: true,
+    privileged: true,
+    certificate: "platform",
+
+    overrides: [
+        "messaging",
+        "Messaging",
+    ],
+
+    optimize: {
+        enabled: true,
+        proguard_flags_files: ["proguard-rules.pro"],
+    },
+
+    required: [
+        "privapp_whitelist_org.avium.messaging",
+        "default_permissions_org.avium.messaging",
+        "preinstalled_packages_org.avium.messaging",
+        "initial_package_stopped_states_org.avium.messaging",
+        "AviumMessagingFrameworksBaseOverlay",
+    ],
+
+    static_libs: [
+        "androidx.activity_activity",
+        "androidx.activity_activity-compose",
+        "androidx.activity_activity-ktx",
+        "androidx.compose.animation_animation",
+        "androidx.compose.animation_animation-core",
+        "androidx.compose.foundation_foundation",
+        "androidx.compose.foundation_foundation-layout",
+        "androidx.compose.material3_material3",
+        "androidx.compose.material_material-icons-core",
+        "androidx.compose.material_material-icons-extended",
+        "androidx.compose.runtime_runtime",
+        "androidx.compose.ui_ui",
+        "androidx.compose.ui_ui-geometry",
+        "androidx.compose.ui_ui-graphics",
+        "androidx.compose.ui_ui-text",
+        "androidx.compose.ui_ui-unit",
+        "androidx.core_core-ktx",
+        "androidx.lifecycle_lifecycle-common",
+        "androidx.lifecycle_lifecycle-runtime",
+        "androidx.lifecycle_lifecycle-runtime-compose",
+        "androidx.lifecycle_lifecycle-runtime-ktx",
+        "androidx.lifecycle_lifecycle-viewmodel",
+        "kotlin-stdlib",
+        "kotlinx_coroutines_android",
+    ],
+}
+
+prebuilt_etc {
+    name: "privapp_whitelist_org.avium.messaging",
+    src: "privapp-permissions-org.avium.messaging.xml",
+    sub_dir: "permissions",
+    filename_from_src: true,
+    system_ext_specific: true,
+}
+
+prebuilt_etc {
+    name: "default_permissions_org.avium.messaging",
+    src: "default-permissions-org.avium.messaging.xml",
+    sub_dir: "default-permissions",
+    filename_from_src: true,
+    system_ext_specific: true,
+}
+
+prebuilt_etc {
+    name: "preinstalled_packages_org.avium.messaging",
+    src: "preinstalled-packages-org.avium.messaging.xml",
+    sub_dir: "sysconfig",
+    filename_from_src: true,
+    system_ext_specific: true,
+}
+
+prebuilt_etc {
+    name: "initial_package_stopped_states_org.avium.messaging",
+    src: "initial-package-stopped-states-org.avium.messaging.xml",
+    sub_dir: "sysconfig",
+    filename_from_src: true,
+    system_ext_specific: true,
+}
