@@ -1,0 +1,14 @@
+// Copyright (C) 2026 AviumUI Project
+// SPDX-License-Identifier: Apache-2.0
+
+package {
+    default_applicable_licenses: ["Android-Apache-2.0"],
+}
+
+runtime_resource_overlay {
+    name: "AviumMessagingFrameworksBaseOverlay",
+    product_specific: true,
+    sdk_version: "current",
+    resource_dirs: ["res"],
+    manifest: "AndroidManifest.xml",
+}
