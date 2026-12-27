@@ -220,9 +220,9 @@ fun ExpressiveSegmentedItemSurface(
     modifier: Modifier = Modifier,
     onLongClick: (() -> Unit)? = null,
     enabled: Boolean = true,
-    outerRadius: Dp = 24.dp,
-    innerRadius: Dp = 6.dp,
-    containerColor: Color = MaterialTheme.colorScheme.surfaceContainerLow,
+    outerRadius: Dp = 20.dp,
+    innerRadius: Dp = 4.dp,
+    containerColor: Color = MaterialTheme.colorScheme.surfaceBright,
     contentColor: Color = MaterialTheme.colorScheme.onSurface,
     hapticEnabled: Boolean = true,
     content: @Composable () -> Unit,
@@ -639,14 +639,16 @@ fun MmsImageThumbnail(
     }
 }
 
+@Composable
 fun simColorFor(sim: SimInfo): Color {
     if (sim.iconTint != 0) {
         return Color(sim.iconTint)
     }
+    val cs = MaterialTheme.colorScheme
     return when (sim.slotIndex) {
-        0 -> Color(0xFF1A73E8)
-        1 -> Color(0xFF00897B)
-        else -> Color(0xFF7B1FA2)
+        0 -> cs.primary
+        1 -> cs.tertiary
+        else -> cs.secondary
     }
 }
 

@@ -45,6 +45,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -92,7 +93,6 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.FloatingToolbarDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -101,12 +101,14 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Surface
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TonalToggleButton
@@ -273,7 +275,7 @@ fun ConversationListScreen(
         val navBottomPadding = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
         Scaffold(
-            containerColor = MaterialTheme.colorScheme.surface,
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
             snackbarHost = {
                 Box(modifier = Modifier.windowInsetsPadding(bottomSafeInsets)) {
@@ -298,7 +300,8 @@ fun ConversationListScreen(
                         TopAppBar(
                             windowInsets = topSafeInsets,
                             colors = TopAppBarDefaults.topAppBarColors(
-                                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                                scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
                             ),
                             navigationIcon = {
                                 IconButton(
@@ -790,6 +793,8 @@ fun ConversationListScreen(
     if (showDeleteSelectedDialog) {
         AlertDialog(
             onDismissRequest = { showDeleteSelectedDialog = false },
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            shape = RoundedCornerShape(28.dp),
             title = {
                 Text(stringResource(R.string.delete_selected_title, state.selectedThreadIds.size))
             },
@@ -804,12 +809,16 @@ fun ConversationListScreen(
                         onDeleteSelected()
                     },
                     shapes = ButtonDefaults.shapes(),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.error,
+                        contentColor = MaterialTheme.colorScheme.onError,
+                    ),
                 ) {
                     Text(stringResource(R.string.delete))
                 }
             },
             dismissButton = {
-                TextButton(
+                OutlinedButton(
                     onClick = { showDeleteSelectedDialog = false },
                     shapes = ButtonDefaults.shapes(),
                 ) {
@@ -823,6 +832,8 @@ fun ConversationListScreen(
         val currentCount = state.selectedThreadIds.size.takeIf { it > 0 } ?: otpCleanupCount
         AlertDialog(
             onDismissRequest = { showOtpCleanupDialog = false },
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            shape = RoundedCornerShape(28.dp),
             title = {
                 Text(stringResource(R.string.cleanup_otp_dialog_title, currentCount))
             },
@@ -845,12 +856,16 @@ fun ConversationListScreen(
                         onDeleteSelected()
                     },
                     shapes = ButtonDefaults.shapes(),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.error,
+                        contentColor = MaterialTheme.colorScheme.onError,
+                    ),
                 ) {
                     Text(stringResource(R.string.delete))
                 }
             },
             dismissButton = {
-                TextButton(
+                OutlinedButton(
                     onClick = { showOtpCleanupDialog = false },
                     shapes = ButtonDefaults.shapes(),
                 ) {
@@ -887,20 +902,29 @@ private fun MessagingSettingsSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        containerColor = MaterialTheme.colorScheme.surfaceContainer,
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp)
-                .padding(bottom = 28.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+                .navigationBarsPadding()
+                .padding(horizontal = 16.dp)
+                .padding(bottom = 24.dp),
         ) {
             Text(
                 text = stringResource(R.string.settings_title),
                 style = MaterialTheme.typography.headlineSmallEmphasized,
                 color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.padding(horizontal = 8.dp),
+            )
+
+            Text(
+                text = stringResource(R.string.settings_section_messaging),
+                style = MaterialTheme.typography.labelLargeEmphasized,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(start = 8.dp, top = 20.dp, bottom = 8.dp),
             )
 
             Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
@@ -938,12 +962,11 @@ private fun MessagingSettingsSheet(
                 )
             }
 
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-
             Text(
                 text = stringResource(R.string.blocked_numbers_title),
-                style = MaterialTheme.typography.titleMediumEmphasized,
-                color = MaterialTheme.colorScheme.onSurface,
+                style = MaterialTheme.typography.labelLargeEmphasized,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(start = 8.dp, top = 20.dp, bottom = 8.dp),
             )
             val blockedList = remember(state.blockedNumbers) { state.blockedNumbers.toList() }
             if (blockedList.isEmpty()) {
@@ -951,17 +974,19 @@ private fun MessagingSettingsSheet(
                     text = stringResource(R.string.no_blocked_numbers),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 8.dp),
                 )
             } else {
                 Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
                     blockedList.forEachIndexed { idx, number ->
                         SegmentedListItem(
+                            modifier = Modifier.heightIn(min = 72.dp),
                             shapes = ListItemDefaults.segmentedShapes(
                                 index = idx,
                                 count = blockedList.size,
                             ),
                             colors = ListItemDefaults.segmentedColors(
-                                containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                                containerColor = MaterialTheme.colorScheme.surfaceBright,
                             ),
                             leadingContent = {
                                 Icon(
@@ -1006,9 +1031,10 @@ private fun SettingsToggleRow(
 ) {
     SegmentedListItem(
         onClick = { onCheckedChange(!checked) },
+        modifier = Modifier.heightIn(min = 72.dp),
         shapes = ListItemDefaults.segmentedShapes(index = index, count = count),
         colors = ListItemDefaults.segmentedColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+            containerColor = MaterialTheme.colorScheme.surfaceBright,
         ),
         supportingContent = {
             Text(
@@ -1021,6 +1047,18 @@ private fun SettingsToggleRow(
             Switch(
                 checked = checked,
                 onCheckedChange = onCheckedChange,
+                thumbContent = {
+                    Icon(
+                        imageVector = if (checked) Icons.Rounded.Check else Icons.Rounded.Close,
+                        contentDescription = null,
+                        tint = if (checked) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.surfaceContainerHighest
+                        },
+                        modifier = Modifier.size(SwitchDefaults.IconSize),
+                    )
+                },
             )
         },
     ) {
@@ -1151,7 +1189,7 @@ private fun ExpressiveListHeader(
                     .fillMaxWidth()
                     .heightIn(min = if (metrics.isCompactHeight) 44.dp else 50.dp),
                 shape = RoundedCornerShape(28.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                color = MaterialTheme.colorScheme.surfaceBright,
             ) {
                 Row(
                     modifier = Modifier
@@ -1545,8 +1583,7 @@ private fun ConversationCard(
     val hasUnread = item.unreadCount > 0
     val cardColor = when {
         isSelected -> MaterialTheme.colorScheme.secondaryContainer
-        hasUnread -> MaterialTheme.colorScheme.surfaceContainer
-        else -> MaterialTheme.colorScheme.surfaceContainerLow
+        else -> MaterialTheme.colorScheme.surfaceBright
     }
     val rowSpacing = if (metrics.isNarrowWidth) 10.dp else 13.dp
 
