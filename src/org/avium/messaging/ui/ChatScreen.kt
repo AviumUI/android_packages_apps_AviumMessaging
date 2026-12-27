@@ -51,6 +51,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -111,7 +112,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalIconButton
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -119,12 +119,12 @@ import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
@@ -361,14 +361,14 @@ fun ChatScreen(
         val headerBtnSize = if (metrics.isNarrowWidth) 36.dp else 40.dp
 
         Scaffold(
-            containerColor = MaterialTheme.colorScheme.surface,
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
             snackbarHost = snackbarHost,
             topBar = {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(MaterialTheme.colorScheme.surface)
+                        .background(MaterialTheme.colorScheme.surfaceContainer)
                         .windowInsetsPadding(topSafeInsets),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
@@ -391,7 +391,11 @@ fun ChatScreen(
                                 FilledTonalIconButton(
                                     onClick = onClearMessageSelection,
                                     shapes = IconButtonDefaults.shapes(),
-                                    modifier = Modifier.size(headerBtnSize),
+                                    colors = IconButtonDefaults.filledTonalIconButtonColors(
+                                        containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                        contentColor = MaterialTheme.colorScheme.onSurface,
+                                    ),
+                                    modifier = Modifier.size(40.dp),
                                 ) {
                                     Icon(
                                         imageVector = Icons.Rounded.Close,
@@ -435,7 +439,11 @@ fun ChatScreen(
                                 FilledTonalIconButton(
                                     onClick = onBack,
                                     shapes = IconButtonDefaults.shapes(),
-                                    modifier = Modifier.size(headerBtnSize),
+                                    colors = IconButtonDefaults.filledTonalIconButtonColors(
+                                        containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                        contentColor = MaterialTheme.colorScheme.onSurface,
+                                    ),
+                                    modifier = Modifier.size(40.dp),
                                 ) {
                                     Icon(
                                         imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
@@ -800,9 +808,6 @@ fun ChatScreen(
                         }
                     }
 
-                    HorizontalDivider(
-                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
-                    )
                     val isMmsTransferActive = state.isSendingMms ||
                         state.currentMessages.any { it.isMms && it.status == MessageStatus.SENDING }
                     AnimatedVisibility(
@@ -988,7 +993,7 @@ fun ChatScreen(
                     MessageDialogAction(
                         icon = Icons.Rounded.ContentCopy,
                         label = stringResource(R.string.copy_message),
-                        containerColor = colors.surfaceContainerLow,
+                        containerColor = colors.surfaceBright,
                         contentColor = colors.onSurface,
                         onClick = {
                             onCopyMessageText(actionMsg.body)
@@ -1000,7 +1005,7 @@ fun ChatScreen(
                     MessageDialogAction(
                         icon = Icons.Rounded.TextFields,
                         label = stringResource(R.string.select_text),
-                        containerColor = colors.surfaceContainerLow,
+                        containerColor = colors.surfaceBright,
                         contentColor = colors.onSurface,
                         onClick = {
                             selectableText = actionMsg.body
@@ -1014,7 +1019,7 @@ fun ChatScreen(
                     MessageDialogAction(
                         icon = Icons.Rounded.Share,
                         label = stringResource(R.string.forward_message),
-                        containerColor = colors.surfaceContainerLow,
+                        containerColor = colors.surfaceBright,
                         contentColor = colors.onSurface,
                         onClick = {
                             onForwardMessage(actionMsg.body, actionMsg.imageParts.firstOrNull()?.uri)
@@ -1028,7 +1033,7 @@ fun ChatScreen(
                     MessageDialogAction(
                         icon = Icons.Rounded.Refresh,
                         label = stringResource(R.string.retry_send),
-                        containerColor = colors.surfaceContainerLow,
+                        containerColor = colors.surfaceBright,
                         contentColor = colors.onSurface,
                         onClick = {
                             onRetryMessage(actionMsg)
@@ -1041,7 +1046,7 @@ fun ChatScreen(
                 MessageDialogAction(
                     icon = Icons.Rounded.Info,
                     label = stringResource(R.string.message_details),
-                    containerColor = colors.surfaceContainerLow,
+                    containerColor = colors.surfaceBright,
                     contentColor = colors.onSurface,
                     onClick = {
                         detailsMessage = actionMsg
@@ -1053,7 +1058,7 @@ fun ChatScreen(
                 MessageDialogAction(
                     icon = Icons.Rounded.Checklist,
                     label = stringResource(R.string.select_messages),
-                    containerColor = colors.surfaceContainerLow,
+                    containerColor = colors.surfaceBright,
                     contentColor = colors.onSurface,
                     onClick = {
                         onToggleMessageSelection(actionMsg.uniqueKey)
@@ -1077,6 +1082,8 @@ fun ChatScreen(
 
         AlertDialog(
             onDismissRequest = { activeMessageAction = null },
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            shape = RoundedCornerShape(28.dp),
             title = {
                 Text(
                     text = formatDayDivider(context, actionMsg.dateMillis),
@@ -1093,7 +1100,7 @@ fun ChatScreen(
                             index = idx,
                             count = actions.size,
                             outerRadius = 20.dp,
-                            innerRadius = 6.dp,
+                            innerRadius = 4.dp,
                             containerColor = action.containerColor,
                             contentColor = action.contentColor,
                             onClick = action.onClick,
@@ -1123,7 +1130,7 @@ fun ChatScreen(
                 }
             },
             confirmButton = {
-                TextButton(
+                OutlinedButton(
                     onClick = { activeMessageAction = null },
                     shapes = ButtonDefaults.shapes(),
                 ) {
@@ -1156,11 +1163,13 @@ fun ChatScreen(
         val peerAddress = detailMsg.address.ifBlank { chat.address }.ifBlank { stringResource(R.string.unknown_sender) }
         AlertDialog(
             onDismissRequest = { detailsMessage = null },
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            shape = RoundedCornerShape(28.dp),
             title = { Text(stringResource(R.string.message_details)) },
             text = {
                 Surface(
                     shape = RoundedCornerShape(20.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    color = MaterialTheme.colorScheme.surfaceBright,
                     modifier = Modifier
                         .fillMaxWidth()
                         .verticalScroll(rememberScrollState()),
@@ -1209,7 +1218,7 @@ fun ChatScreen(
                 }
             },
             confirmButton = {
-                TextButton(
+                OutlinedButton(
                     onClick = { detailsMessage = null },
                     shapes = ButtonDefaults.shapes(),
                 ) {
@@ -1222,11 +1231,13 @@ fun ChatScreen(
     selectableText?.let { copyable ->
         AlertDialog(
             onDismissRequest = { selectableText = null },
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            shape = RoundedCornerShape(28.dp),
             title = { Text(stringResource(R.string.select_text)) },
             text = {
                 Surface(
-                    shape = RoundedCornerShape(18.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    shape = RoundedCornerShape(20.dp),
+                    color = MaterialTheme.colorScheme.surfaceBright,
                     modifier = Modifier
                         .fillMaxWidth()
                         .verticalScroll(rememberScrollState()),
@@ -1253,7 +1264,7 @@ fun ChatScreen(
                 }
             },
             dismissButton = {
-                TextButton(
+                OutlinedButton(
                     onClick = { selectableText = null },
                     shapes = ButtonDefaults.shapes(),
                 ) {
@@ -1266,6 +1277,8 @@ fun ChatScreen(
     if (showDeleteSelectedMessagesDialog) {
         AlertDialog(
             onDismissRequest = { showDeleteSelectedMessagesDialog = false },
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            shape = RoundedCornerShape(28.dp),
             title = {
                 Text(stringResource(R.string.delete_selected_messages_title, state.selectedMessageKeys.size))
             },
@@ -1278,12 +1291,16 @@ fun ChatScreen(
                         onDeleteSelectedMessages()
                     },
                     shapes = ButtonDefaults.shapes(),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.error,
+                        contentColor = MaterialTheme.colorScheme.onError,
+                    ),
                 ) {
                     Text(stringResource(R.string.delete))
                 }
             },
             dismissButton = {
-                TextButton(
+                OutlinedButton(
                     onClick = { showDeleteSelectedMessagesDialog = false },
                     shapes = ButtonDefaults.shapes(),
                 ) {
@@ -1296,6 +1313,8 @@ fun ChatScreen(
     if (showBlockDialog) {
         AlertDialog(
             onDismissRequest = { showBlockDialog = false },
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            shape = RoundedCornerShape(28.dp),
             title = { Text(stringResource(R.string.block_number_title, chat.displayName.ifBlank { chat.address })) },
             text = { Text(stringResource(R.string.block_number_message)) },
             confirmButton = {
@@ -1306,12 +1325,16 @@ fun ChatScreen(
                         onBlockNumber(chat.address)
                     },
                     shapes = ButtonDefaults.shapes(),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.error,
+                        contentColor = MaterialTheme.colorScheme.onError,
+                    ),
                 ) {
                     Text(stringResource(R.string.block_number))
                 }
             },
             dismissButton = {
-                TextButton(
+                OutlinedButton(
                     onClick = { showBlockDialog = false },
                     shapes = ButtonDefaults.shapes(),
                 ) {
@@ -1324,6 +1347,8 @@ fun ChatScreen(
     if (showDeleteThreadDialog) {
         AlertDialog(
             onDismissRequest = { showDeleteThreadDialog = false },
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            shape = RoundedCornerShape(28.dp),
             title = { Text(stringResource(R.string.delete_thread_title)) },
             text = { Text(stringResource(R.string.delete_thread_message)) },
             confirmButton = {
@@ -1334,12 +1359,16 @@ fun ChatScreen(
                         onDeleteThread()
                     },
                     shapes = ButtonDefaults.shapes(),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.error,
+                        contentColor = MaterialTheme.colorScheme.onError,
+                    ),
                 ) {
                     Text(stringResource(R.string.delete))
                 }
             },
             dismissButton = {
-                TextButton(
+                OutlinedButton(
                     onClick = { showDeleteThreadDialog = false },
                     shapes = ButtonDefaults.shapes(),
                 ) {
@@ -1352,6 +1381,8 @@ fun ChatScreen(
     if (showSimDialog && state.activeSims.isNotEmpty()) {
         AlertDialog(
             onDismissRequest = { showSimDialog = false },
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            shape = RoundedCornerShape(28.dp),
             title = { Text(stringResource(R.string.choose_sim_title)) },
             text = {
                 Column(
@@ -1371,7 +1402,7 @@ fun ChatScreen(
                                 count = state.activeSims.size,
                             ),
                             colors = ListItemDefaults.segmentedColors(
-                                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                                containerColor = MaterialTheme.colorScheme.surfaceBright,
                                 selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
                                 selectedContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                             ),
@@ -1414,7 +1445,7 @@ fun ChatScreen(
                 }
             },
             confirmButton = {
-                TextButton(
+                OutlinedButton(
                     onClick = { showSimDialog = false },
                     shapes = ButtonDefaults.shapes(),
                 ) {
@@ -1454,13 +1485,15 @@ private fun SendSimChooserSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        containerColor = MaterialTheme.colorScheme.surfaceContainer,
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp)
-                .padding(bottom = 28.dp),
+                .navigationBarsPadding()
+                .padding(horizontal = 16.dp)
+                .padding(bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -1487,12 +1520,13 @@ private fun SendSimChooserSheet(
                     }
                     SegmentedListItem(
                         onClick = { onSelectSimToSend(sim) },
+                        modifier = Modifier.heightIn(min = 72.dp),
                         shapes = ListItemDefaults.segmentedShapes(
                             index = idx,
                             count = sims.size,
                         ),
                         colors = ListItemDefaults.segmentedColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                            containerColor = MaterialTheme.colorScheme.surfaceBright,
                         ),
                         leadingContent = {
                             SimSlotBadge(sim = sim)
@@ -1583,7 +1617,7 @@ private fun MessageBubbleItem(
         isSelected -> MaterialTheme.colorScheme.secondaryContainer
         message.status == MessageStatus.FAILED -> MaterialTheme.colorScheme.errorContainer
         message.isOutgoing -> MaterialTheme.colorScheme.primaryContainer
-        else -> MaterialTheme.colorScheme.surfaceContainerHigh
+        else -> MaterialTheme.colorScheme.surfaceBright
     }
     val textColor = when {
         isSelected -> MaterialTheme.colorScheme.onSecondaryContainer
@@ -2032,7 +2066,7 @@ private fun ExpressiveComposerBar(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surface)
+            .background(MaterialTheme.colorScheme.surfaceContainer)
             .windowInsetsPadding(composerBottomInsets),
         contentAlignment = Alignment.Center,
     ) {
@@ -2230,7 +2264,7 @@ private fun ExpressiveComposerBar(
                             max = if (metrics.isCompactHeight) 96.dp else 140.dp,
                         ),
                     shape = RoundedCornerShape(26.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    color = MaterialTheme.colorScheme.surfaceBright,
                 ) {
                     Box(
                         modifier = Modifier

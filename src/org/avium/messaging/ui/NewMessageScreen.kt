@@ -158,13 +158,13 @@ fun NewMessageScreen(
             .only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)
 
         Scaffold(
-            containerColor = MaterialTheme.colorScheme.surface,
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
             topBar = {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(MaterialTheme.colorScheme.surface)
+                        .background(MaterialTheme.colorScheme.surfaceContainer)
                         .windowInsetsPadding(topSafeInsets),
                     contentAlignment = Alignment.Center,
                 ) {
@@ -186,7 +186,11 @@ fun NewMessageScreen(
                             FilledTonalIconButton(
                                 onClick = onBack,
                                 shapes = IconButtonDefaults.shapes(),
-                                modifier = Modifier.size(if (metrics.isNarrowWidth) 36.dp else 40.dp),
+                                colors = IconButtonDefaults.filledTonalIconButtonColors(
+                                    containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                    contentColor = MaterialTheme.colorScheme.onSurface,
+                                ),
+                                modifier = Modifier.size(40.dp),
                             ) {
                                 Icon(
                                     imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
@@ -234,7 +238,7 @@ fun NewMessageScreen(
                                 .fillMaxWidth()
                                 .heightIn(min = if (metrics.isCompactHeight) 46.dp else 52.dp),
                             shape = RoundedCornerShape(24.dp),
-                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            color = MaterialTheme.colorScheme.surfaceBright,
                         ) {
                             Column(
                                 modifier = Modifier
@@ -567,8 +571,8 @@ fun NewMessageScreen(
                     if (!state.hasContactsPermission) {
                         item(key = "contacts_perm_prompt") {
                             Surface(
-                                shape = RoundedCornerShape(22.dp),
-                                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                                shape = RoundedCornerShape(20.dp),
+                                color = MaterialTheme.colorScheme.surfaceBright,
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(bottom = 8.dp),
@@ -737,7 +741,7 @@ private fun ContactRowCard(
         containerColor = if (isSelected) {
             MaterialTheme.colorScheme.secondaryContainer
         } else {
-            MaterialTheme.colorScheme.surfaceContainerLow
+            MaterialTheme.colorScheme.surfaceBright
         },
         contentColor = if (isSelected) {
             MaterialTheme.colorScheme.onSecondaryContainer

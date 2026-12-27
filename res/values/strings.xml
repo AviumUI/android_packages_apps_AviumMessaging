@@ -186,4 +186,5 @@
     <string name="avium_ptr_release">Release to refresh</string>
     <string name="avium_ptr_refreshing">Refreshing…</string>
     <string name="avium_ptr_done">Updated</string>
+    <string name="settings_section_messaging">Messaging &amp; notifications</string>
 </resources>
