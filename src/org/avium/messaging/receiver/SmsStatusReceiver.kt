@@ -7,6 +7,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.provider.Telephony
 import android.telephony.SmsManager
 import android.telephony.SmsMessage
@@ -40,7 +41,13 @@ class SmsStatusReceiver : BroadcastReceiver() {
         const val EXTRA_REPLY_ADDRESS = "extra_reply_address"
         const val EXTRA_REPLY_DISPLAY_NAME = "extra_reply_display_name"
 
-        private class MultipartState(val totalParts: Int) {
+        private const val TRACKER_TTL_MS = 15L * 60L * 1000L
+        private const val MAX_TRACKER_ENTRIES = 128
+
+        private class MultipartState(
+            val totalParts: Int,
+            val createdAtElapsedMs: Long = SystemClock.elapsedRealtime(),
+        ) {
             val reportedParts = HashSet<Int>()
             var anyFailed = false
             var toastShown = false
@@ -48,6 +55,38 @@ class SmsStatusReceiver : BroadcastReceiver() {
 
         private val sentTrackers = ConcurrentHashMap<String, MultipartState>()
         private val deliveryTrackers = ConcurrentHashMap<String, MultipartState>()
+
+        private fun getOrCreateTracker(
+            trackers: ConcurrentHashMap<String, MultipartState>,
+            key: String,
+            totalParts: Int,
+        ): MultipartState {
+            val now = SystemClock.elapsedRealtime()
+            pruneTrackers(trackers, now, key)
+            return trackers.computeIfAbsent(key) {
+                MultipartState(totalParts = totalParts, createdAtElapsedMs = now)
+            }
+        }
+
+        private fun pruneTrackers(
+            trackers: ConcurrentHashMap<String, MultipartState>,
+            nowElapsedMs: Long,
+            preserveKey: String,
+        ) {
+            if (trackers.isEmpty()) return
+            trackers.entries.removeIf { entry ->
+                entry.key != preserveKey && nowElapsedMs - entry.value.createdAtElapsedMs > TRACKER_TTL_MS
+            }
+            if (trackers.size >= MAX_TRACKER_ENTRIES && !trackers.containsKey(preserveKey)) {
+                val excess = trackers.size - MAX_TRACKER_ENTRIES + 1
+                trackers.entries
+                    .asSequence()
+                    .filter { it.key != preserveKey }
+                    .sortedBy { it.value.createdAtElapsedMs }
+                    .take(excess)
+                    .forEach { entry -> trackers.remove(entry.key, entry.value) }
+            }
+        }
     }
 
     override fun onReceive(context: Context, intent: Intent) {
@@ -109,9 +148,7 @@ class SmsStatusReceiver : BroadcastReceiver() {
                                 }
                             }
                         } else {
-                            val state = sentTrackers.computeIfAbsent(trackerKey) {
-                                MultipartState(totalParts)
-                            }
+                            val state = getOrCreateTracker(sentTrackers, trackerKey, totalParts)
                             var shouldMarkSent = false
                             var shouldMarkFailed = false
                             var shouldShowToast = false
@@ -197,9 +234,7 @@ class SmsStatusReceiver : BroadcastReceiver() {
                                 repository.updateSmsDeliveryStatus(messageUri, deliveryStatus)
                             }
                         } else {
-                            val state = deliveryTrackers.computeIfAbsent(trackerKey) {
-                                MultipartState(totalParts)
-                            }
+                            val state = getOrCreateTracker(deliveryTrackers, trackerKey, totalParts)
                             var finalStatus: Int? = null
                             var isComplete = false
 
